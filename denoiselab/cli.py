@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 
 from .io import read_wav, write_wav
-from .pipeline import available_methods, denoise
+from .pipeline import available_methods, denoise, evaluate
 
 
 def _cmd_denoise(args: argparse.Namespace) -> int:
@@ -20,6 +20,15 @@ def _cmd_denoise(args: argparse.Namespace) -> int:
     out = denoise(signal, sr, method=args.method, n_noise_frames=args.noise_frames)
     write_wav(args.output, out, sr)
     print(f"已用 {args.method} 降噪，写入 {args.output}")
+    return 0
+
+
+def _cmd_evaluate(args: argparse.Namespace) -> int:
+    reference, sr = read_wav(args.reference)
+    estimate, _ = read_wav(args.estimate)
+    scores = evaluate(reference, estimate, sr)
+    for name, value in scores.items():
+        print(f"{name:>14}: {value:8.3f}")
     return 0
 
 
@@ -37,6 +46,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--noise-frames", type=int, default=6, dest="noise_frames", help="开头用于估计噪声的帧数"
     )
     p_denoise.set_defaults(func=_cmd_denoise)
+
+    p_eval = sub.add_parser("evaluate", help="对比参考与估计信号的各项指标")
+    p_eval.add_argument("reference", help="干净参考 WAV")
+    p_eval.add_argument("estimate", help="待评估 WAV（降噪结果）")
+    p_eval.set_defaults(func=_cmd_evaluate)
 
     return parser
 
