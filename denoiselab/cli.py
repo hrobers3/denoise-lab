@@ -32,6 +32,21 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_plot(args: argparse.Namespace) -> int:
+    from . import viz  # 延迟导入，避免没装 matplotlib 时影响其它命令
+
+    import matplotlib.pyplot as plt
+
+    signal, sr = read_wav(args.input)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6))
+    viz.plot_waveform(signal, sr, ax=ax1)
+    viz.plot_spectrogram(signal, sr, ax=ax2)
+    fig.tight_layout()
+    fig.savefig(args.output, dpi=120)
+    print(f"图已保存到 {args.output}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="denoiselab", description="语音降噪入门工具包")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -51,6 +66,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval.add_argument("reference", help="干净参考 WAV")
     p_eval.add_argument("estimate", help="待评估 WAV（降噪结果）")
     p_eval.set_defaults(func=_cmd_evaluate)
+
+    p_plot = sub.add_parser("plot", help="画出波形与频谱图并保存为图片")
+    p_plot.add_argument("input", help="输入 WAV")
+    p_plot.add_argument("-o", "--output", default="plot.png", help="输出图片路径")
+    p_plot.set_defaults(func=_cmd_plot)
 
     return parser
 
