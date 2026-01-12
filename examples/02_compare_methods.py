@@ -26,7 +26,10 @@ def main() -> None:
     print(header)
     print("-" * len(header))
     for name, sc in rows.items():
-        print(f"{name:>20} | {sc['segmental_snr']:7.2f} | {sc['stoi_proxy']:6.3f} | {sc['pesq_proxy']:6.2f}")
+        print(
+            f"{name:>20} | {sc['segmental_snr']:7.2f} | "
+            f"{sc['stoi_proxy']:6.3f} | {sc['pesq_proxy']:6.2f}"
+        )
 
 
 if __name__ == "__main__":
