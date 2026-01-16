@@ -63,6 +63,8 @@ def spectral_subtraction(
     # 谱下限：低于 β*噪声 的地方用 β*噪声 兜底，避免出现负值和音乐噪声。
     floor_p = (spectral_floor**power) * noise_p
     clean_p = np.maximum(clean_p, floor_p)
+    # 再夹一次非负，防止个别频点因浮点误差略小于 0 导致开分数次幂出 nan。
+    clean_p = np.maximum(clean_p, 0.0)
 
     clean_mag = clean_p ** (1.0 / power)
     clean_spectrum = clean_mag * phase
