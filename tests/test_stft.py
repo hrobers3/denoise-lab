@@ -1,6 +1,6 @@
 import numpy as np
 
-from denoiselab.datasets import synth_vowel
+from denoiselab.mixing import synth_vowel
 from denoiselab.stft import istft, magphase, stft
 
 

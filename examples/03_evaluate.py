@@ -11,7 +11,7 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 import denoiselab as dl
-from denoiselab.datasets import add_noise, synth_vowel, white_noise
+from denoiselab.mixing import add_noise, synth_vowel, white_noise
 
 
 def main() -> None:
