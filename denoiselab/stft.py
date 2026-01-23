@@ -9,12 +9,29 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 
 # 默认分析参数：512 点窗、75% 重叠，对语音（8~16 kHz）是常见且稳妥的选择。
 DEFAULT_N_FFT = 512
 DEFAULT_HOP_LENGTH = 128
 DEFAULT_WIN_LENGTH = 512
+
+
+@dataclass(frozen=True)
+class StftConfig:
+    """一组 STFT 分析参数，方便在多个模块间传递同一套设置。"""
+
+    n_fft: int = DEFAULT_N_FFT
+    hop_length: int = DEFAULT_HOP_LENGTH
+    win_length: int = DEFAULT_WIN_LENGTH
+
+    def stft(self, x: np.ndarray) -> np.ndarray:
+        return stft(x, self.n_fft, self.hop_length, self.win_length)
+
+    def istft(self, spectrum: np.ndarray, length: int | None = None) -> np.ndarray:
+        return istft(spectrum, self.hop_length, self.win_length, length)
 
 
 def hann_window(win_length: int) -> np.ndarray:
