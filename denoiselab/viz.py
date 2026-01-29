@@ -70,8 +70,3 @@ def plot_metric_bars(scores: dict[str, dict[str, float]], metric: str, ax=None):
     ax.set_title(f"各方法的 {metric} 对比")
     ax.tick_params(axis="x", rotation=30)
     return ax
-
-
-def _debug_dump(signal: np.ndarray) -> None:
-    """临时调试用：打印信号的一些统计量。"""
-    print("min/max/rms:", signal.min(), signal.max(), np.sqrt(np.mean(signal**2)))
