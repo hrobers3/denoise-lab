@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "denoiselab"
-version = "0.0.0"
+version = "0.3.0"
 description = "语音增强 / 降噪入门工具包：谱减法、维纳滤波等经典单通道降噪 + 评估与可视化"
 readme = "README.md"
 requires-python = ">=3.9"
