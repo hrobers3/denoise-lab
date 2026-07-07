@@ -33,9 +33,9 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
 
 
 def _cmd_plot(args: argparse.Namespace) -> int:
-    from . import viz  # 延迟导入，避免没装 matplotlib 时影响其它命令
-
     import matplotlib.pyplot as plt
+
+    from . import viz  # 延迟导入，避免没装 matplotlib 时影响其它命令
 
     signal, sr = read_wav(args.input)
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6))
