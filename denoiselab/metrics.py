@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from .stft import stft
+
 
 def _align(reference: np.ndarray, estimate: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """把两个信号截断到相同长度，并转成 float64。"""
@@ -79,3 +81,23 @@ def si_sdr(reference: np.ndarray, estimate: np.ndarray) -> float:
     noise = estimate - projection
     ratio = float(np.sum(projection**2)) / (float(np.sum(noise**2)) + 1e-12)
     return 10.0 * np.log10(ratio + 1e-12)
+
+
+def log_spectral_distance(
+    reference: np.ndarray,
+    estimate: np.ndarray,
+    n_fft: int = 512,
+    hop_length: int = 128,
+) -> float:
+    """对数谱距离（LSD，dB）：两段信号 log 功率谱的均方根差，越小越接近。
+
+    ``LSD = mean_t sqrt( mean_f ( 10·log10 P_ref - 10·log10 P_est )² )``。
+    """
+    reference, estimate = _align(reference, estimate)
+    ref_mag = np.abs(stft(reference, n_fft=n_fft, hop_length=hop_length))
+    est_mag = np.abs(stft(estimate, n_fft=n_fft, hop_length=hop_length))
+
+    ref_db = 10.0 * np.log10(ref_mag**2 + 1e-10)
+    est_db = 10.0 * np.log10(est_mag**2 + 1e-10)
+    per_frame = np.sqrt(np.mean((ref_db - est_db) ** 2, axis=0))
+    return float(np.mean(per_frame))
