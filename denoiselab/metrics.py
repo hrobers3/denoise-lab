@@ -30,3 +30,32 @@ def snr(reference: np.ndarray, estimate: np.ndarray) -> float:
     signal_power = float(np.sum(reference**2))
     noise_power = float(np.sum((reference - estimate) ** 2)) + 1e-12
     return 10.0 * np.log10(signal_power / noise_power + 1e-12)
+
+
+def segmental_snr(
+    reference: np.ndarray,
+    estimate: np.ndarray,
+    frame_length: int = 256,
+    hop_length: int = 128,
+    floor_db: float = -10.0,
+    ceil_db: float = 35.0,
+) -> float:
+    """分段信噪比（dB）：逐帧算 SNR 再取平均。
+
+    比全局 SNR 更贴近听感——它不会被少数高能量帧主导。每帧的 SNR 会被裁剪到
+    ``[floor_db, ceil_db]``，避免静音帧给出 ±∞。
+    """
+    reference, estimate = _align(reference, estimate)
+    noise = reference - estimate
+    n_frames = max(1, 1 + (len(reference) - frame_length) // hop_length)
+
+    seg = []
+    for i in range(n_frames):
+        start = i * hop_length
+        ref_frame = reference[start : start + frame_length]
+        noise_frame = noise[start : start + frame_length]
+        ref_energy = float(np.sum(ref_frame**2))
+        noise_energy = float(np.sum(noise_frame**2)) + 1e-12
+        snr_db = 10.0 * np.log10(ref_energy / noise_energy + 1e-12)
+        seg.append(np.clip(snr_db, floor_db, ceil_db))
+    return float(np.mean(seg))
