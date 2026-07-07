@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "denoiselab"
+version = "0.0.0"
+description = "语音增强 / 降噪入门工具包：谱减法、维纳滤波等经典单通道降噪 + 评估与可视化"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Nian Nian" }]
+keywords = [
+    "speech-enhancement",
+    "noise-reduction",
+    "spectral-subtraction",
+    "wiener-filter",
+    "dsp",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.7",
+]
+
+[project.optional-dependencies]
+viz = ["matplotlib>=3.4"]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.4",
+    "mypy>=1.8",
+    "matplotlib>=3.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/hrobers3/denoise-lab"
+Issues = "https://github.com/hrobers3/denoise-lab/issues"
+
+[project.scripts]
+denoiselab = "denoiselab.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["denoiselab"]
