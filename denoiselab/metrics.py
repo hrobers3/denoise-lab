@@ -101,3 +101,59 @@ def log_spectral_distance(
     est_db = 10.0 * np.log10(est_mag**2 + 1e-10)
     per_frame = np.sqrt(np.mean((ref_db - est_db) ** 2, axis=0))
     return float(np.mean(per_frame))
+
+
+def _third_octave_bands(
+    n_fft: int, sample_rate: int, n_bands: int = 15, f_min: float = 150.0
+) -> np.ndarray:
+    """构造 1/3 倍频程的频带聚合矩阵，形如 ``(n_bands, n_freq)``。"""
+    freqs = np.fft.rfftfreq(n_fft, 1.0 / sample_rate)
+    k = np.arange(n_bands)
+    centers = f_min * 2.0 ** (k / 3.0)
+    low = centers / 2 ** (1 / 6)
+    high = centers * 2 ** (1 / 6)
+    bands = np.zeros((n_bands, len(freqs)))
+    for b in range(n_bands):
+        bands[b] = ((freqs >= low[b]) & (freqs < high[b])).astype(np.float64)
+    return bands
+
+
+def stoi_proxy(
+    reference: np.ndarray,
+    estimate: np.ndarray,
+    sample_rate: int,
+    n_fft: int = 512,
+    hop_length: int = 128,
+    n_bands: int = 15,
+    seg_frames: int = 30,
+) -> float:
+    """短时可懂度近似分数，范围约 ``[0, 1]``，越高越可懂。
+
+    仿照 STOI 的核心思想：把频谱分成 1/3 倍频程子带，在若干帧组成的短时段内，
+    比较参考与估计的子带包络之间的相关性，再取平均。这是一个**轻量近似**，
+    用于横向比较，不等价于原版 STOI。
+    """
+    reference, estimate = _align(reference, estimate)
+    ref_mag = np.abs(stft(reference, n_fft=n_fft, hop_length=hop_length))
+    est_mag = np.abs(stft(estimate, n_fft=n_fft, hop_length=hop_length))
+
+    bands = _third_octave_bands(n_fft, sample_rate, n_bands=n_bands)
+    ref_band = np.sqrt(bands @ (ref_mag**2) + 1e-12)
+    est_band = np.sqrt(bands @ (est_mag**2) + 1e-12)
+
+    n_frames = ref_band.shape[1]
+    if n_frames < seg_frames:
+        seg_frames = n_frames
+
+    corrs = []
+    for m in range(seg_frames, n_frames + 1):
+        x = ref_band[:, m - seg_frames : m]
+        y = est_band[:, m - seg_frames : m]
+        x = x - x.mean(axis=1, keepdims=True)
+        y = y - y.mean(axis=1, keepdims=True)
+        num = np.sum(x * y, axis=1)
+        den = np.sqrt(np.sum(x**2, axis=1) * np.sum(y**2, axis=1)) + 1e-12
+        corrs.append(num / den)
+    if not corrs:
+        return 0.0
+    return float(np.clip(np.mean(corrs), 0.0, 1.0))
