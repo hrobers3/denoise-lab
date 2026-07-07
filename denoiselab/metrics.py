@@ -157,3 +157,28 @@ def stoi_proxy(
     if not corrs:
         return 0.0
     return float(np.clip(np.mean(corrs), 0.0, 1.0))
+
+
+def pesq_proxy(
+    reference: np.ndarray,
+    estimate: np.ndarray,
+    sample_rate: int,
+) -> float:
+    """一个 PESQ 风格的综合 MOS 近似分数，范围 ``[1.0, 4.5]``。
+
+    真正的 PESQ (ITU-T P.862) 依赖复杂的感知模型和 C 参考实现，无法纯 Python 复刻。
+    这里退而求其次：把三个易算的指标——分段信噪比、对数谱距离、STOI 近似——各自映射到
+    ``[0, 1]`` 再加权，最后线性拉伸到类似 MOS 的 ``[1.0, 4.5]`` 区间。
+
+    它**只用于横向比较**"哪种方法/参数更好"，绝对数值不要和官方 PESQ 直接对比。
+    """
+    seg = segmental_snr(reference, estimate)
+    lsd = log_spectral_distance(reference, estimate)
+    intel = stoi_proxy(reference, estimate, sample_rate)
+
+    s_snr = np.clip((seg + 10.0) / 40.0, 0.0, 1.0)
+    s_lsd = np.clip(1.0 - lsd / 20.0, 0.0, 1.0)
+    s_intel = float(intel)
+
+    composite = 0.4 * s_snr + 0.2 * s_lsd + 0.4 * s_intel
+    return float(1.0 + 3.5 * composite)
