@@ -1,0 +1,23 @@
+line-length = 100
+target-version = "py39"
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # comprehensions
+    "W",   # pycodestyle warnings
+]
+ignore = [
+    "E501",  # line length handled by the formatter
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["B011"]
+"examples/*" = ["E402"]
+
+[lint.isort]
+known-first-party = ["denoiselab"]
