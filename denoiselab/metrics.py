@@ -59,3 +59,23 @@ def segmental_snr(
         snr_db = 10.0 * np.log10(ref_energy / noise_energy + 1e-12)
         seg.append(np.clip(snr_db, floor_db, ceil_db))
     return float(np.mean(seg))
+
+
+def si_sdr(reference: np.ndarray, estimate: np.ndarray) -> float:
+    """尺度不变信号失真比（SI-SDR，dB）。
+
+    先把参考信号按最优尺度投影到估计信号上，因此对整体音量缩放不敏感：
+
+        α = <est, ref> / <ref, ref>,   SI-SDR = 10·log10( ‖α·ref‖² / ‖est - α·ref‖² )
+
+    参考：Le Roux et al. (2019). *SDR – half-baked or well done?*
+    """
+    reference, estimate = _align(reference, estimate)
+    reference = reference - reference.mean()
+    estimate = estimate - estimate.mean()
+
+    alpha = float(np.dot(estimate, reference)) / (float(np.dot(reference, reference)) + 1e-12)
+    projection = alpha * reference
+    noise = estimate - projection
+    ratio = float(np.sum(projection**2)) / (float(np.sum(noise**2)) + 1e-12)
+    return 10.0 * np.log10(ratio + 1e-12)
