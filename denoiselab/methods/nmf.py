@@ -16,6 +16,38 @@ import numpy as np
 from ..stft import istft, magphase, stft
 
 
+def train_bases(
+    signal: np.ndarray,
+    n_components: int = 16,
+    n_iter: int = 100,
+    n_fft: int = 512,
+    hop_length: int = 128,
+    seed: int = 0,
+) -> np.ndarray:
+    """从一段信号学出 ``(n_freq, n_components)`` 的非负频谱基 W。
+
+    用标准的 KL 散度乘性更新交替更新 W、H，最后返回归一化后的 W。
+    通常对干净语音和纯噪声各调用一次，得到 ``w_speech`` 与 ``w_noise``。
+    """
+    magnitude = np.abs(stft(signal, n_fft=n_fft, hop_length=hop_length))
+    n_freq, n_frames = magnitude.shape
+
+    rng = np.random.default_rng(seed)
+    w = rng.random((n_freq, n_components)) + 1e-4
+    h = rng.random((n_components, n_frames)) + 1e-4
+    ones = np.ones_like(magnitude)
+
+    for _ in range(n_iter):
+        approx = w @ h + 1e-9
+        h *= (w.T @ (magnitude / approx)) / (w.T @ ones + 1e-9)
+        approx = w @ h + 1e-9
+        w *= ((magnitude / approx) @ h.T) / (ones @ h.T + 1e-9)
+
+    # 按列归一化，让每个基的能量可比。
+    w /= np.linalg.norm(w, axis=0, keepdims=True) + 1e-9
+    return w
+
+
 def nmf_denoise(
     signal: np.ndarray,
     sample_rate: int,
