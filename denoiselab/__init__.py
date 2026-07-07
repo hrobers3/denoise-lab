@@ -13,6 +13,7 @@ from .metrics import (
     snr,
     stoi_proxy,
 )
+from .mixing import add_noise, synth_vowel, white_noise
 from .pipeline import available_methods, denoise, evaluate
 from .stft import istft, magphase, stft
 
@@ -26,6 +27,10 @@ __all__ = [
     "stft",
     "istft",
     "magphase",
+    # 合成数据 / 加噪
+    "synth_vowel",
+    "white_noise",
+    "add_noise",
     # 方法
     "spectral_subtraction",
     "wiener_filter",

@@ -8,7 +8,7 @@
 import numpy as np
 
 import denoiselab as dl
-from denoiselab.datasets import add_noise, synth_vowel, white_noise
+from denoiselab.mixing import add_noise, synth_vowel, white_noise
 
 
 def main() -> None:

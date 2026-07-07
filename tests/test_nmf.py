@@ -1,6 +1,6 @@
 import numpy as np
 
-from denoiselab.datasets import add_noise, synth_vowel, white_noise
+from denoiselab.mixing import add_noise, synth_vowel, white_noise
 from denoiselab.methods.nmf import nmf_denoise, train_bases
 from denoiselab.metrics import segmental_snr
 
